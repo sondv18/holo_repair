@@ -96,7 +96,7 @@ function ReportSection() {
             />
             <Tile
               label={t('Đúng hẹn')}
-              value={r.onTimeRate === null ? '—' : `${Math.round(r.onTimeRate * 100)}%`}
+              value={r.onTimeRate === null ? '—' : `${Math.round(r.onTimeRate)}%`}
               sub={t('sửa trung bình {n} giờ', { n: fmtNum(Math.round(r.avgRepairHours * 10) / 10) })}
             />
           </div>
