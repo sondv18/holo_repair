@@ -61,7 +61,7 @@ export function ServicesTab() {
   for (const x of sorted) byGroup.set(x.groupName, [...(byGroup.get(x.groupName) ?? []), x]);
   const groups = [...byGroup.entries()];
   return (
-    <Card title={t('Bảng giá công')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm công việc')}</Button>}>
+    <Card title={t('Bảng giá công')} actions={<Button data-tour="services-add" onClick={() => setEdit('new')}>{t('+ Thêm công việc')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">
         {t('Công việc dùng khi lập báo giá, xếp theo nhóm. Hoa hồng tính cho thợ làm dòng công, chốt lúc trả máy.')} {t('Số nhỏ bên phải tên là hoa hồng và số ngày bảo hành.')}{' '}
         {t('Công tắc bên phải: tắt công việc không còn làm, phiếu cũ vẫn giữ.')}

@@ -989,4 +989,7 @@ export const EN: Record<string, string> = {
   'Phân thợ': 'Assign technician',
   'Xuất linh kiện': 'Issue parts',
   'Xem mật khẩu máy': 'Passcode viewed',
+
+  // Hướng dẫn
+  'Hướng dẫn': 'Guide',
 };

@@ -121,7 +121,7 @@ export default function JobNew() {
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={autoPrint} onChange={(e) => setPrint(e.target.checked)} /> {t('In biên nhận')}
             </label>
-            <Button onClick={() => void save()} loading={busy === 'save'} disabled={!f.model.trim() || !f.issue.trim() || (!f.customerName.trim() && !f.customerPhone.trim())}>
+            <Button data-tour="intake-save" onClick={() => void save()} loading={busy === 'save'} disabled={!f.model.trim() || !f.issue.trim() || (!f.customerName.trim() && !f.customerPhone.trim())}>
               {t('Lưu phiếu')}
             </Button>
           </>
@@ -137,6 +137,7 @@ export default function JobNew() {
         </div>
       )}
       <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div data-tour="intake-customer">
         <Card title={t('Khách hàng')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Số điện thoại')}>
@@ -163,6 +164,8 @@ export default function JobNew() {
           {f.customerId && !warrantyOf && <p className="mt-2 text-xs text-emerald-700">{t('Khách cũ: phiếu gắn vào hồ sơ có sẵn.')}</p>}
         </Card>
 
+        </div>
+        <div data-tour="intake-device">
         <Card title={t('Thiết bị')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Loại')}>
@@ -191,6 +194,8 @@ export default function JobNew() {
           </div>
         </Card>
 
+        </div>
+        <div data-tour="intake-condition">
         <Card title={t('Lỗi và tình trạng')}>
           <div className="space-y-3">
             <Field label={t('Lỗi khách mô tả')}>
@@ -227,6 +232,8 @@ export default function JobNew() {
           </div>
         </Card>
 
+        </div>
+        <div data-tour="intake-promise">
         <Card title={t('Mật khẩu, hẹn trả, cọc')}>
           <div className="space-y-3">
             <Field label={t('Mật khẩu màn hình')} hint={t('Không lưu nếu không cần. Lưu thì mã hóa, chỉ thợ được phân xem có ghi lại, tự xóa khi trả máy.')}>
@@ -292,6 +299,7 @@ export default function JobNew() {
             )}
           </div>
         </Card>
+        </div>
       </div>
     </div>
   );

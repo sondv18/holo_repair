@@ -66,7 +66,7 @@ export default function Jobs() {
         subtitle={t('Tìm theo mã phiếu, tên khách, số điện thoại, IMEI hoặc model')}
         actions={
           <>
-            <Button variant="secondary" onClick={() => setWarranty(true)}>
+            <Button data-tour="jobs-warranty" variant="secondary" onClick={() => setWarranty(true)}>
               <ShieldCheck size={16} /> {t('Tra bảo hành')}
             </Button>
             {can('report.view') && (
@@ -75,14 +75,14 @@ export default function Jobs() {
               </Button>
             )}
             {can('job.create') && (
-              <Button onClick={() => nav('/jobs/new')}>
+              <Button data-tour="jobs-new" onClick={() => nav('/jobs/new')}>
                 <Plus size={16} /> {t('Tiếp nhận máy')}
               </Button>
             )}
           </>
         }
       />
-      <div className="flex flex-wrap gap-1.5">
+      <div data-tour="jobs-filters" className="flex flex-wrap gap-1.5">
         {filters.map((f) => (
           <button
             key={f}
@@ -99,7 +99,7 @@ export default function Jobs() {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <div className="relative min-w-64 flex-1">
+        <div data-tour="jobs-search" className="relative min-w-64 flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input className="pl-9" placeholder={t('Mã phiếu, tên, số điện thoại, IMEI…')} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
         </div>
@@ -114,6 +114,7 @@ export default function Jobs() {
           </Select>
         )}
       </div>
+      <div data-tour="jobs-list">
       <Card>
         {list.isLoading ? (
           <Loading />
@@ -125,6 +126,7 @@ export default function Jobs() {
           <JobTable rows={list.data} />
         )}
       </Card>
+      </div>
       <WarrantyDialog open={warranty} onClose={() => setWarranty(false)} />
     </div>
   );

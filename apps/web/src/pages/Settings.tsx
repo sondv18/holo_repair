@@ -10,6 +10,7 @@ import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { ServicesTab } from './Catalog.tsx';
+import { OnboardingSettingsCard } from '../onboarding/index.ts';
 import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, Textarea } from '../components/ui.tsx';
 
 type Tab = 'shop' | 'services' | 'appearance' | 'account';
@@ -31,10 +32,17 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title={t('Cài đặt')} />
-      <Tabs value={tab} onChange={setTab} items={items} />
+      <div data-tour="settings-tabs">
+        <Tabs value={tab} onChange={setTab} items={items} />
+      </div>
       {tab === 'shop' && <Shop />}
       {tab === 'services' && <ServicesTab />}
-      {tab === 'appearance' && <Appearance />}
+      {tab === 'appearance' && (
+        <div className="space-y-4">
+          <Appearance />
+          <OnboardingSettingsCard />
+        </div>
+      )}
       {tab === 'account' && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <Account />
@@ -75,11 +83,12 @@ function Shop() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-500">{t('Hiện trên giao diện, biên nhận và phiếu trả máy.')}</p>
-        <Button onClick={save} loading={busy} disabled={!dirty}>
+        <Button data-tour="settings-save" onClick={save} loading={busy} disabled={!dirty}>
           {dirty ? t('Lưu thay đổi') : t('Đã lưu')}
         </Button>
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div data-tour="settings-shop">
         <Card title={t('Thông tin tiệm')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Tên tiệm')} className="sm:col-span-2">
@@ -96,6 +105,8 @@ function Shop() {
             </Field>
           </div>
         </Card>
+        </div>
+        <div data-tour="settings-rules">
         <Card title={t('Quy định sửa chữa')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Phí kiểm tra (đồng)')} hint={t('Thu khi khách không sửa hoặc máy không sửa được.')}>
@@ -109,6 +120,7 @@ function Shop() {
             </Field>
           </div>
         </Card>
+        </div>
         <Card title={t('Tài khoản nhận chuyển khoản')}>
           <p className="mb-3 text-sm text-slate-500">{t('Khi khách chuyển khoản, màn trả máy hiện mã VietQR đúng số tiền. Mã tạo ngay trên máy, không cần mạng.')}</p>
           <div className="grid gap-3 sm:grid-cols-2">

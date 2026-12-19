@@ -42,13 +42,14 @@ export default function Parts() {
         subtitle={manage ? `${t('Giá trị tồn kho')}: ${fmtVnd(value)}` : t('Tồn kho linh kiện để báo giá')}
         actions={
           manage && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="parts-add" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Thêm linh kiện')}
             </Button>
           )
         }
       />
       {manage && (
+        <div data-tour="parts-tabs">
         <Tabs
           value={tab}
           onChange={setTab}
@@ -57,6 +58,7 @@ export default function Parts() {
             { id: 'moves', label: t('Lịch sử xuất nhập') },
           ]}
         />
+        </div>
       )}
       {tab === 'moves' ? (
         <Card>
@@ -71,6 +73,7 @@ export default function Parts() {
             </div>
             <Switch checked={low} onChange={setLow} label={`${t('Sắp hết hàng')} (${lowCount})`} />
           </div>
+          <div data-tour="parts-list">
           <Card>
             {parts.isLoading ? (
               <Loading />
@@ -131,6 +134,7 @@ export default function Parts() {
               </div>
             )}
           </Card>
+          </div>
         </>
       )}
       {edit && <PartDialog part={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
