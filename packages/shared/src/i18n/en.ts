@@ -755,4 +755,6 @@ export const EN: Record<string, string> = {
 
   // Hướng dẫn
   'Hướng dẫn': 'Guide',
+  'Giờ': 'Hour',
+  'Phút': 'Minute',
 };
