@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Repair - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.1 /DSRCDIR=..\release\RepairHoloAI /DOUTFILE=..\release\RepairHoloAI-0.1.1-Setup.exe RepairHoloAI.nsi
+; Build: makensis /DVERSION=0.1.2 /DSRCDIR=..\release\RepairHoloAI /DOUTFILE=..\release\RepairHoloAI-0.1.2-Setup.exe RepairHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
