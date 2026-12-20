@@ -7,7 +7,7 @@ import type { Row } from '../db/database.ts';
 import { requirePerm } from './perm.ts';
 import { payroll } from './payroll.ts';
 import { statusCounts } from './jobs.ts';
-import { getShop } from './shop.ts';
+import { getShop, shopDateTime, shopDay } from './shop.ts';
 
 export function report(ctx: AppContext, actor: Actor, from: string, to: string): ReportDto {
   requirePerm(actor, 'report.view');
@@ -220,7 +220,7 @@ export async function jobsXlsx(ctx: AppContext, actor: Actor, list: JobListItemD
     [tr('Mã phiếu'), tr('Ngày nhận'), tr('Khách'), tr('Số điện thoại'), tr('Thiết bị'), tr('IMEI/Serial'), tr('Lỗi'), tr('Thợ'), tr('Trạng thái'), tr('Hẹn trả'), tr('Phải trả'), tr('Đã trả')],
     list.map((j) => [
       j.code,
-      new Date(j.createdAt).toISOString().slice(0, 10),
+      shopDay(ctx, j.createdAt),
       j.customerName,
       j.customerPhone,
       `${j.brand} ${j.model}`.trim(),
@@ -228,7 +228,7 @@ export async function jobsXlsx(ctx: AppContext, actor: Actor, list: JobListItemD
       j.issue,
       j.techName,
       tr(JOB_STATUS_LABELS[j.status]),
-      j.promisedAt ? new Date(j.promisedAt).toISOString().slice(0, 16).replace('T', ' ') : '',
+      j.promisedAt ? shopDateTime(ctx, j.promisedAt) : '',
       j.due,
       j.paid,
     ]),

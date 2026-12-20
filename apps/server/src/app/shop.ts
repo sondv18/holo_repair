@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { z } from 'zod';
-import { dayOf, type ShopDto, type ShopInput } from '@repair/shared';
+import { dateTimeOf, dayOf, type ShopDto, type ShopInput } from '@repair/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import { badRequest } from '../core/errors.ts';
 import { requirePerm } from './perm.ts';
@@ -19,6 +19,11 @@ export function getShop(ctx: AppContext): ShopDto {
 /** Ngày làm việc (yyyy-mm-dd) theo múi giờ của tiệm. */
 export function shopDay(ctx: AppContext, ms = ctx.now()): string {
   return dayOf(ms, getShop(ctx).timezone || undefined);
+}
+
+/** Ngày giờ (yyyy-mm-dd hh:mm) theo múi giờ của tiệm, dùng cho file xuất. */
+export function shopDateTime(ctx: AppContext, ms: number): string {
+  return dateTimeOf(ms, getShop(ctx).timezone || undefined);
 }
 
 export function saveShop(ctx: AppContext, actor: Actor, input: z.infer<typeof ShopInput>): ShopDto {

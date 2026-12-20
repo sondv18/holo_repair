@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Phiếu việc nhiều trạng thái (BR-01 đến BR-25), tiền công (TC-), kho linh kiện. Tên test theo mã quy tắc ở docs/02-dac-ta.md.
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Client, makeApp, setupOwner, type TestApp } from './helpers.ts';
 
@@ -552,5 +553,20 @@ describe('báo cáo', () => {
     expect(r.lowStock.map((x: any) => x.name)).toContain('Pin iPhone 11');
     expect(r.wip.received).toBe(1);
     expect((await owner.req('GET', `/reports/export?from=${DAY}&to=${DAY}`)).statusCode).toBe(200);
+  });
+
+  it('file Excel phiếu sửa ghi ngày nhận, giờ hẹn trả theo múi giờ của tiệm (không theo UTC)', async () => {
+    clock = Date.UTC(2026, 11, 14, 20, 0, 0); // 03:00 sáng 15/12 giờ Việt Nam
+    await ok(newJob(cashier, { promisedAt: Date.UTC(2026, 11, 15, 9, 30, 0) })); // 16:30 giờ Việt Nam
+    const r = await owner.req('GET', '/jobs/export?filter=all');
+    expect(r.statusCode).toBe(200);
+    const ExcelJS = createRequire(new URL('../apps/server/package.json', import.meta.url))('exceljs');
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(r.rawPayload);
+    const rows: string[] = [];
+    wb.worksheets[0].eachRow((row: any) => rows.push(row.values.join('|')));
+    expect(rows.join('\n')).toContain('2026-12-15');
+    expect(rows.join('\n')).toContain('2026-12-15 16:30');
+    expect(rows.join('\n')).not.toContain('2026-12-14');
   });
 });

@@ -438,6 +438,13 @@ export function dayOf(ms: number, timeZone?: string): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+/** Ngày giờ (yyyy-mm-dd hh:mm, 24 giờ) theo múi giờ cho trước; không có thì theo giờ máy. */
+export function dateTimeOf(ms: number, timeZone?: string): string {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: timeZone || undefined, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
+  const get = (k: string) => p.find((x) => x.type === k)!.value;
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+}
+
 /** Hoa hồng một dòng công (BR-22): phần trăm trên tiền sau giảm giá, hoặc cố định theo số lần làm. */
 export function lineCommission(kind: CommissionKind, value: number, amountAfterDiscount: number, qty: number): number {
   return kind === 'percent' ? Math.round((amountAfterDiscount * Math.min(value, 100)) / 100) : value * qty;
