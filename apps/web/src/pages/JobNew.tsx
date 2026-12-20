@@ -29,6 +29,7 @@ import { newKey } from '../lib/live.ts';
 import { printJob } from '../lib/print.ts';
 import { shrinkImage } from '../lib/image.ts';
 import { Button, Card, Field, Input, PageHeader, Select, Textarea, cx } from '../components/ui.tsx';
+import { quickPromise } from '../lib/promise.ts';
 
 // Gợi ý bấm nhanh; chỉ gọi t() lúc vẽ để đổi ngôn ngữ là đổi theo
 const conditions = () => [t('Trầy nhẹ'), t('Trầy nhiều'), t('Nứt màn'), t('Vỡ lưng'), t('Cấn móp'), t('Vào nước'), t('Mất nguồn'), t('Ố màn')];
@@ -105,12 +106,7 @@ export default function JobNew() {
     value: f[k],
     onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value, ...(k === 'customerPhone' || k === 'customerName' ? { customerId: null } : {}) }),
   });
-  const quick = (days: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    d.setHours(days === 0 ? Math.min(d.getHours() + 3, 21) : 17, 0, 0, 0);
-    setF({ ...f, promisedAt: d.getTime() });
-  };
+  const quick = (days: number) => setF({ ...f, promisedAt: quickPromise(Date.now(), days) });
   return (
     <div className="space-y-4">
       <PageHeader
