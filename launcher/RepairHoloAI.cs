@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Repair")]
 [assembly: AssemblyProduct("HOLO Repair")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly tiem sua chua dien thoai, may tinh, dien tu - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Repair contributors - GPL-3.0-or-later")]
 
 namespace RepairHoloAI
