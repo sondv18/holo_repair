@@ -28,8 +28,10 @@ export default function Dashboard() {
     <div className="space-y-4">
       <PageHeader title={shop.data?.name ?? 'HOLO Repair'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
       <OnboardingChecklist />
-      {view && c && (
-        <div data-tour="dash-status" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8 print:hidden">
+      {view && (
+        <div data-tour="dash-status" className="grid min-h-16 grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8 print:hidden">
+          {c && (
+            <>
           {OPEN_STATUSES.map((s) => (
             <Link key={s} to={`/jobs?f=${s === 'ready' ? 'ready' : s === 'quoted' ? 'quoted' : 'open'}`} className="rounded-xl border border-slate-200 bg-white px-3 py-2 hover:border-brand-300">
               <div className="truncate text-xs text-slate-500">{t(JOB_STATUS_LABELS[s])}</div>
@@ -40,6 +42,8 @@ export default function Dashboard() {
             <div className="truncate text-xs">{t('Trễ hẹn')}</div>
             <div className="text-xl font-bold tabular">{c.overdue}</div>
           </Link>
+            </>
+          )}
         </div>
       )}
       {view && !!overdue.data?.length && (
@@ -86,11 +90,11 @@ function ReportSection() {
       <div className="mb-3 hidden text-sm print:block">
         {p.from} → {p.to}
       </div>
+      <div data-tour="reports-stats" className="mb-4">
       {!r ? (
         <Loading />
       ) : (
-        <div className="space-y-4">
-          <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label={t('Doanh thu')} value={fmtVnd(r.revenue)} sub={r.discount ? t('đã trừ giảm giá {n}', { n: fmtVnd(r.discount) }) : undefined} strong />
             <Tile label={t('Lãi gộp')} value={fmtVnd(r.grossProfit)} sub={t('doanh thu − giá vốn linh kiện')} tone={r.grossProfit < 0 ? 'red' : undefined} />
             <Tile
@@ -104,6 +108,10 @@ function ReportSection() {
               sub={t('sửa trung bình {n} giờ', { n: fmtNum(Math.round(r.avgRepairHours * 10) / 10) })}
             />
           </div>
+      )}
+      </div>
+      {r && (
+        <div className="space-y-4">
 
           <Card title={t('Doanh thu theo ngày')}>
             <DayBars data={r.byDay} from={r.from} to={r.to} />

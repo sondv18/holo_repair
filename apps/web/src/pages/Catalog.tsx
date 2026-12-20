@@ -54,10 +54,11 @@ export function ServicesTab() {
     }
     void qc.invalidateQueries({ queryKey: ['services'] });
       };
-  if (!q.data) return <Loading />;
+  // Khung và nút Thêm có ngay từ lúc vào màn (hướng dẫn trỏ tới nút này kể cả khi dữ liệu chưa về)
+  const data = q.data ?? [];
   const byGroup = new Map<string, ServiceDto[]>();
   // Giữ nguyên chỗ khi bật/tắt (máy chủ xếp dịch vụ tắt xuống cuối)
-  const sorted = [...q.data].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name, 'vi'));
+  const sorted = [...data].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name, 'vi'));
   for (const x of sorted) byGroup.set(x.groupName, [...(byGroup.get(x.groupName) ?? []), x]);
   const groups = [...byGroup.entries()];
   return (
@@ -66,7 +67,9 @@ export function ServicesTab() {
         {t('Công việc dùng khi lập báo giá, xếp theo nhóm. Hoa hồng tính cho thợ làm dòng công, chốt lúc trả máy.')} {t('Số nhỏ bên phải tên là hoa hồng và số ngày bảo hành.')}{' '}
         {t('Công tắc bên phải: tắt công việc không còn làm, phiếu cũ vẫn giữ.')}
       </p>
-      {q.data.length === 0 ? (
+      {!q.data ? (
+        <Loading />
+      ) : data.length === 0 ? (
         <p className="text-sm text-slate-500">{t('Chưa có công việc nào.')}</p>
       ) : (
         // Màn rộng: mỗi nhóm một cột
@@ -94,7 +97,7 @@ export function ServicesTab() {
           ))}
         </div>
       )}
-      {edit && <ServiceDialog s={edit === 'new' ? null : edit} groups={[...new Set(q.data.map((x) => x.groupName).filter(Boolean))]} onClose={() => setEdit(null)} />}
+      {edit && <ServiceDialog s={edit === 'new' ? null : edit} groups={[...new Set(data.map((x) => x.groupName).filter(Boolean))]} onClose={() => setEdit(null)} />}
     </Card>
   );
 }

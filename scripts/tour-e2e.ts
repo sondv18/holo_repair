@@ -4,6 +4,8 @@
 //  2) Chạy thật từng tour qua giao diện (trang Hướng dẫn > Xem, bấm Tiếp tới hết) và chụp ảnh từng bước.
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
+//  4) Dữ liệu màn tải chậm (API chờ 1,5 giây): bước tùy chọn vẫn có, tổng "Bước x/y" không đổi, "Xong" không hiện sớm.
+//  5) Bước mở nội dung giữa chừng (tab Bảng giá công): tổng "Bước x/y" không đổi khi nội dung hiện ra.
 // Chạy trên máy tính (1366x800) và điện thoại (390x844). Không ghi gì vào dữ liệu.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
@@ -12,12 +14,14 @@
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
 const BASE = (process.env.RP_E2E_URL ?? 'http://127.0.0.1:47907').replace(/\/$/, '');
 const SHOTS = process.env.RP_E2E_SHOTS ?? '';
+// RP_E2E_ONLY=4-5: chỉ chạy phần 4) API chậm và 5) mở nội dung giữa chừng
+const ONLY_NEW = process.env.RP_E2E_ONLY === '4-5';
 const accounts = [
   { user: process.env.RP_E2E_USER, pass: process.env.RP_E2E_PASS },
   { user: process.env.RP_E2E_USER2, pass: process.env.RP_E2E_PASS2 },
@@ -268,6 +272,85 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
   }
 }
 
+/** Đi hết một tour, trả về các bước đã qua và các tổng "Bước x/y" đã thấy. */
+async function walkTour(page: Page, first: Pop | null, onStep?: (p: Pop) => Promise<Pop | null | void>): Promise<{ steps: string[]; totals: Set<string> }> {
+  const steps: string[] = [];
+  const totals = new Set<string>();
+  let p = first;
+  for (let n = 0; p && n < 20; n++) {
+    steps.push(p.step);
+    const m = /(?:Bước|Step) \d+\/(\d+)/.exec(p.progress);
+    if (m) totals.add(m[1]!);
+    const moved = onStep ? await onStep(p) : undefined;
+    if (moved) {
+      // bước đã tự chuyển (người dùng bấm thật); đi tiếp từ bước mới
+      p = moved;
+      continue;
+    }
+    if (isDone(p.next)) {
+      await page.locator('.driver-popover-next-btn').click();
+      break;
+    }
+    await clickAndWaitChange(page, '.driver-popover-next-btn', p.step);
+    p = await readPop(page, 4000);
+  }
+  return { steps, totals };
+}
+
+/** 4) API của màn chậm 1,5 giây: phần tử data-tour của bước tùy chọn phải có ngay từ lúc vào màn. */
+async function runSlow(page: Page, label: string, viewer: { role: string; permissions: string[] }, desktop: boolean) {
+  const cases: { tour: string; target: string; api: RegExp; how: 'guide' | 'help'; route: string }[] = [
+    { tour: 'welcome', target: 'dash-status', api: /\/api\/v1\/jobs\/counts(\?|$)/, how: 'guide', route: '/dashboard' },
+    { tour: 'reports', target: 'reports-stats', api: /\/api\/v1\/reports(\?|$)/, how: 'guide', route: '/dashboard' },
+    { tour: 'payroll', target: 'payroll-table', api: /\/api\/v1\/payroll(\?|$)/, how: 'help', route: '/payroll' },
+  ];
+  const slow = async (route: Route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  for (const c of cases) {
+    const tour = visibleTours(TOURS, viewer).find((t) => t.id === c.tour);
+    if (!tour) continue;
+    const idx = stepsForDevice(tour, desktop).findIndex((s) => s.target === c.target);
+    await page.route(c.api, slow);
+    let first: Pop | null = null;
+    if (c.how === 'guide') {
+      await page.goto(BASE + '/guide');
+      await page.locator(`[data-guide-tour="${c.tour}"] button`).click();
+      first = await readPop(page);
+    } else {
+      await page.goto(BASE + c.route);
+      await page.locator('[data-tour="onb-help"]:visible').first().click();
+      const only = page.locator('[data-onb-help="only-here"]');
+      if (await only.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)) await only.click();
+      first = await readPop(page);
+    }
+    const r = await walkTour(page, first);
+    await page.unroute(c.api, slow);
+    if (!r.steps.includes(`${c.tour}:${idx}`)) errors.push(`[${label}] API chậm: tour ${c.tour} bỏ mất bước ${c.target} (${r.steps.join(', ')})`);
+    if (r.totals.size !== 1) errors.push(`[${label}] API chậm: tour ${c.tour} đổi tổng số bước ${[...r.totals].join(' → ')}`);
+    console.log(`  ${label} api-cham ${c.tour}: ${r.steps.length} bước, tổng ${[...r.totals].join('/')}`);
+  }
+}
+
+/** 5) Tour Bảng giá công: bấm tab thật giữa chừng, nút Thêm hiện ra; tổng "Bước x/y" không đổi. */
+async function runOpenContent(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
+  if (!visibleTours(TOURS, viewer).some((t) => t.id === 'services')) return;
+  await page.goto(BASE + '/guide');
+  await page.locator('[data-guide-tour="services"] button').click();
+  const r = await walkTour(page, await readPop(page), async (p) => {
+    if (p.step !== 'services:0') return;
+    await page.locator('[data-tour="settings-tabs"] button', { hasText: /Bảng giá công/ }).click();
+    await page.waitForFunction((x) => document.querySelector('.driver-popover')?.getAttribute('data-tour-step') !== x, p.step, { timeout: 8000 }).catch(() => {});
+    const q = await readPop(page);
+    if (q?.step !== 'services:1') errors.push(`[${label}] mở tab Bảng giá công: bước sau là "${q?.step}", mong "services:1"`);
+    return q;
+  });
+  if (!r.steps.includes('services:1')) errors.push(`[${label}] mở tab Bảng giá công: không tới bước Thêm công việc (${r.steps.join(', ')})`);
+  if (r.totals.size !== 1) errors.push(`[${label}] mở tab Bảng giá công: tổng số bước đổi ${[...r.totals].join(' → ')}`);
+  console.log(`  ${label} mo-noi-dung services: ${r.steps.join(' → ')}, tổng ${[...r.totals].join('/')}`);
+}
+
 const browser = await launch();
 try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -280,9 +363,13 @@ try {
       page.on('pageerror', (e) => errors.push(`[${acc.user}-${vp.name}] lỗi trang: ${e.message}`));
       const label = `${me.role}-${vp.name}`;
       console.log(`Kiểm tra ${label}`);
-      await checkSelectors(page, label, me, vp.desktop);
-      await runTours(page, label, me);
-      await runJourney(page, label, me, vp.desktop);
+      if (!ONLY_NEW) {
+        await checkSelectors(page, label, me, vp.desktop);
+        await runTours(page, label, me);
+        await runJourney(page, label, me, vp.desktop);
+      }
+      await runSlow(page, label, me, vp.desktop);
+      await runOpenContent(page, label, me);
       await ctx.close();
     }
   }

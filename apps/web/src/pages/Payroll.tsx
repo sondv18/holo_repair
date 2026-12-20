@@ -84,6 +84,7 @@ export default function Payroll() {
       <div className="mb-3 hidden text-sm print:block">
         {t('Kỳ')} {p.from} → {p.to}
       </div>
+      <div data-tour="payroll-table">
       {q.error ? (
         <Card>
           <Empty title={errMsg(q.error)} />
@@ -103,7 +104,6 @@ export default function Payroll() {
               )}
             </div>
           ))}
-          <div data-tour="payroll-table">
           <Card className="mb-4">
             <div className="overflow-x-auto">
               <table className="w-full text-sm tabular">
@@ -147,7 +147,6 @@ export default function Payroll() {
               </table>
             </div>
           </Card>
-          </div>
           <Card title={t('Khoản điều chỉnh trong kỳ')}>
             {d.items.length === 0 ? (
               <p className="text-sm text-slate-500">{t('Chưa có thưởng, phạt, tạm ứng trong kỳ.')}</p>
@@ -179,6 +178,7 @@ export default function Payroll() {
           </Card>
         </>
       )}
+      </div>
       {add && <ItemDialog onClose={() => setAdd(false)} onSaved={refresh} />}
       {reopen && <ReopenDialog c={reopen} onClose={() => setReopen(null)} onSaved={refresh} />}
     </div>
