@@ -198,6 +198,19 @@ const en: Record<string, string> = {
   'Hướng dẫn theo từng màn': 'Guides by screen',
   'Xem lại một màn riêng lẻ.': 'Replay a single screen.',
   'Chạy liền mạch qua {n} màn; màn tài khoản của bạn không dùng sẽ tự bỏ qua.': 'Runs through {n} screens in one go; screens your account cannot use are skipped.',
+  // Tour: Khách hàng
+  'Khách hàng và lịch sử sửa': 'Customers and repair history',
+  'Danh bạ khách': 'Customers',
+  'Tìm khách quen, ghi chú, lịch sử máy đã sửa, tổng chi tiêu.': 'Find regulars, notes, history of repaired devices, total spend.',
+  'Tìm khách': 'Find a customer',
+  'Gõ số điện thoại hoặc tên. Khách được tự lưu khi tiếp nhận máy, nên thường không cần thêm tay.':
+    'Type a phone number or name. Customers are saved automatically at device intake, so you rarely need to add them by hand.',
+  'Thêm khách': 'Add customer',
+  'Thêm trước khách quen hoặc khách là công ty hay gửi nhiều máy: số điện thoại, tên và ghi chú như cần xuất hóa đơn, gọi báo giá trước khi sửa.':
+    'Add regulars or business customers who send many devices ahead of time: phone number, name and notes such as needs an invoice, call with a quote before repairing.',
+  'Danh sách khách': 'Customer list',
+  'Số lần đến, tổng chi tiêu và lần gần nhất. Bấm một dòng để xem lịch sử sửa: máy nào, lỗi gì, kết quả, số tiền; bấm một phiếu để mở phiếu đó, tiện tra bảo hành.':
+    'Visits, total spend and last visit. Click a row for the repair history: which device, what fault, the result and amount; click a ticket to open it, handy for warranty checks.',
 };
 
 export default en;

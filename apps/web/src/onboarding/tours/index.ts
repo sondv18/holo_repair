@@ -263,6 +263,36 @@ const jobs: TourDef = {
   ],
 };
 
+const customers: TourDef = {
+  id: 'customers',
+  title: 'Khách hàng và lịch sử sửa',
+  screen: 'Danh bạ khách',
+  summary: 'Tìm khách quen, ghi chú, lịch sử máy đã sửa, tổng chi tiêu.',
+  routes: ['/customers'],
+  perms: ['customer.manage'],
+  steps: [
+    {
+      target: 'customers-search',
+      route: '/customers',
+      title: 'Tìm khách',
+      body: 'Gõ số điện thoại hoặc tên. Khách được tự lưu khi tiếp nhận máy, nên thường không cần thêm tay.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-add',
+      title: 'Thêm khách',
+      body: 'Thêm trước khách quen hoặc khách là công ty hay gửi nhiều máy: số điện thoại, tên và ghi chú như cần xuất hóa đơn, gọi báo giá trước khi sửa.',
+      side: 'left',
+    },
+    {
+      target: 'customers-list',
+      title: 'Danh sách khách',
+      body: 'Số lần đến, tổng chi tiêu và lần gần nhất. Bấm một dòng để xem lịch sử sửa: máy nào, lỗi gì, kết quả, số tiền; bấm một phiếu để mở phiếu đó, tiện tra bảo hành.',
+      side: 'top',
+    },
+  ],
+};
+
 const cash: TourDef = {
   id: 'cash',
   title: 'Thu chi và kiểm két',
@@ -378,18 +408,19 @@ const appearance: TourDef = {
 };
 
 // Chưa có tour "Có gì mới": 0.1.0 là bản đầu tiên. Bản sau thêm TourDef với whatsNewVersion (xem docs/onboarding.md).
-export const TOURS: TourDef[] = [welcome, shop, services, staff, parts, intake, board, jobs, cash, reports, payroll, appearance];
+export const TOURS: TourDef[] = [welcome, shop, services, staff, parts, intake, board, jobs, customers, cash, reports, payroll, appearance];
 
 /**
  * Hành trình đầy đủ theo đường đi của một chiếc máy trong tiệm sửa: cài đặt tiệm → bảng giá công → nhân viên
- * → kho linh kiện → nhận máy → bảng việc (xử lý phiếu) → phiếu sửa (trả máy, bảo hành) → thu chi → báo cáo → tiền công.
+ * → kho linh kiện → nhận máy → bảng việc (xử lý phiếu) → phiếu sửa (trả máy, bảo hành) → khách hàng → thu chi → báo cáo
+ * → tiền công.
  * Màn người dùng không có quyền thì tự bỏ qua (kỹ thuật viên: Tổng quan → Bảng việc → Phiếu sửa → Tiền công).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt tiệm, bảng giá công, kho linh kiện tới nhận máy, sửa, trả máy và xem báo cáo.',
-  tourIds: ['welcome', 'shop', 'services', 'staff', 'parts', 'intake', 'board', 'jobs', 'cash', 'reports', 'payroll'],
+  tourIds: ['welcome', 'shop', 'services', 'staff', 'parts', 'intake', 'board', 'jobs', 'customers', 'cash', 'reports', 'payroll'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];
