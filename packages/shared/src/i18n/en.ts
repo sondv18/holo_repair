@@ -770,4 +770,7 @@ export const EN: Record<string, string> = {
   'Hướng dẫn': 'Guide',
   'Giờ': 'Hour',
   'Phút': 'Minute',
+  'Có phiên bản mới {v}.': 'Version {v} is available.',
+  'Xem và tải về': 'View and download',
+  'Ẩn thông báo phiên bản này': 'Hide this version notice',
 };
