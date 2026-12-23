@@ -36,6 +36,8 @@ export default function PrintJob() {
   const j = jq.data;
   const w = s.paperWidth === '58' ? 58 : 80;
   const approved = j.lines.filter((l) => l.state === 'approved');
+  // Phiếu nhận có thể in lại sau khi khách đã trả thêm: tiền cọc chỉ tính các khoản cọc
+  const deposit = j.payments.reduce((a, p) => a + (p.kind === 'deposit' ? p.amount : 0), 0);
   const shown = kind === 'quote' ? j.lines.filter((l) => l.state !== 'declined') : approved;
   const title = kind === 'receipt' ? t('BIÊN NHẬN MÁY') : kind === 'quote' ? t('BÁO GIÁ SỬA CHỮA') : t('PHIẾU TRẢ MÁY VÀ BẢO HÀNH');
   return (
@@ -91,7 +93,8 @@ export default function PrintJob() {
           </div>
           {j.estimate > 0 && <Line l={t('Dự kiến chi phí')} r={fmtNum(j.estimate)} />}
           {j.promisedAt && <Line l={t('Hẹn trả')} r={dt(j.promisedAt)} b />}
-          {j.paid > 0 && <Line l={t('Đã đặt cọc')} r={fmtNum(j.paid)} b />}
+          {deposit > 0 && <Line l={t('Đã đặt cọc')} r={fmtNum(deposit)} b />}
+          {j.paid > 0 && j.paid !== deposit && <Line l={t('Tổng đã trả')} r={fmtNum(j.paid)} b />}
           <hr />
           {s.intakeTerms && <div className="muted">{s.intakeTerms}</div>}
           <div className="row" style={{ marginTop: 18 }}>
