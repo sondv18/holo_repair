@@ -1,6 +1,6 @@
 {
   "name": "holo-repair",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "type": "module",
   "description": "HOLO Repair - quản lý tiệm sửa chữa điện thoại, máy tính, điện tử: phiếu sửa nhiều trạng thái, báo giá, kho linh kiện, bảo hành, tiền công, thu chi; chạy trên máy hoặc trên VPS",
